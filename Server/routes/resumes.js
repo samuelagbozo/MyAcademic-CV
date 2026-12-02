@@ -80,7 +80,7 @@ function pickFields(value, fields) {
 function serializePublicResume(data = {}) {
   const resume = pickFields(data, [
     'firstName', 'middleName', 'lastName', 'fullName', 'email', 'phone', 'address', 'location',
-    'profession', 'jobTitle', 'linkedin', 'website', 'photo', 'summary',
+    'profession', 'jobTitle', 'linkedin', 'website', 'photo', 'summary', 'templateId',
   ])
 
   resume.experience = Array.isArray(data.experience) ? data.experience.map((entry) => pickFields(entry, [

@@ -11,6 +11,7 @@ import CertificationsPreview from './preview/CertificationsPreview.jsx'
 import AchievementsPreview from './preview/AchievementsPreview.jsx'
 import CustomSectionsPreview from './preview/CustomSectionsPreview.jsx'
 import ReferencesPreview from './preview/ReferencesPreview.jsx'
+import { getResumeTemplate } from '../templates.js'
 
 const FORM_STEP_SECTION_KEYS = ['personal', 'summary', 'education', 'experience', 'projects', 'skills', 'certifications', 'leadership', 'achievements', 'custom', 'references']
 const PAGINATABLE_SECTION_DATA = {
@@ -30,6 +31,9 @@ const A4_PAGE_HEIGHT = A4_PAGE_WIDTH * (297 / 210)
 
 function ResumePreview({ resume, previewMode = 'page', activeFormStep = 0, showControls = true, showAllPages = false }) {
   const measurementRef = useRef(null)
+  const template = getResumeTemplate(resume.templateId)
+  const templateClass = `resume-template resume-template-${template.id}`
+  const templateStyle = { fontFamily: template.font, overflowWrap: 'anywhere', '--tpl-font': template.font, '--tpl-accent': template.accent }
   const mobileViewportRef = useRef(null)
   const [isMobileViewport, setIsMobileViewport] = useState(() => (
     typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
@@ -304,7 +308,7 @@ function ResumePreview({ resume, previewMode = 'page', activeFormStep = 0, showC
 
   if (previewMode === 'continuous' && !isMobileViewport) {
     return (
-      <div id="resume-preview" className="resume-document resume-continuous-preview min-h-[480px] min-w-0 max-w-full break-words bg-white px-4 py-6 shadow-lg sm:min-h-[700px] sm:px-12 sm:py-10 lg:px-14 print:min-h-0 print:p-14 print:shadow-none" style={{ fontFamily: '"Times New Roman", Times, serif', overflowWrap: 'anywhere' }}>
+      <div id="resume-preview" className={`${templateClass} resume-document resume-continuous-preview min-h-[480px] min-w-0 max-w-full break-words bg-white px-4 py-6 shadow-lg sm:min-h-[700px] sm:px-12 sm:py-10 lg:px-14 print:min-h-0 print:p-14 print:shadow-none`} style={templateStyle}>
         {!hasContent
           ? <p className="flex min-h-[560px] items-center justify-center text-xl print:min-h-0">Resume Preview</p>
           : sections}
@@ -318,7 +322,7 @@ function ResumePreview({ resume, previewMode = 'page', activeFormStep = 0, showC
   }
 
   return (
-    <div id="resume-preview" className="resume-page-preview" style={{ fontFamily: '"Times New Roman", Times, serif', overflowWrap: 'anywhere' }}>
+    <div id="resume-preview" className={`${templateClass} resume-page-preview`} style={templateStyle}>
       <div ref={measurementRef} className="resume-a4-measurement" aria-hidden="true" inert>
         {sections.map((section) => <div className="resume-a4-section" key={section.key}>{section}</div>)}
       </div>

@@ -3580,3 +3580,549 @@ html.dark {
         font-size: 0.875rem;
     }
 }
+
+/* ------------------------------------------------------------------ */
+/* Update 1.1.9: CV templates                                          */
+/* ------------------------------------------------------------------ */
+
+/* Builder header fixes for the dark theme */
+.dark .public-link-toggle {
+    color: var(--dark-text-primary, #f2efe6);
+}
+
+.dark .career-theme .career-form-primary,
+.dark .career-theme .career-form-primary * {
+    color: #1b342b !important;
+}
+
+.career-template-current {
+    max-width: 9.5rem;
+    overflow: hidden;
+    border-radius: 999px;
+    padding: 2px 8px;
+    background: rgba(131, 174, 64, 0.18);
+    color: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+    .career-template-current {
+        display: none;
+    }
+}
+
+/* Picker dialog */
+.tpl-picker-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(10, 20, 14, 0.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+.career-theme .tpl-picker,
+.tpl-picker {
+    display: flex;
+    width: 100%;
+    max-width: 1040px;
+    max-height: calc(100dvh - 32px);
+    flex-direction: column;
+    overflow: hidden;
+    border: 2px solid #1b342b;
+    border-radius: 18px;
+    background: #fffefa;
+    color: #1b342b;
+    box-shadow: 8px 8px 0 #2c4a3e;
+}
+
+.tpl-picker__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    border-bottom: 1px solid rgba(27, 52, 43, 0.14);
+    padding: 20px 24px 16px;
+}
+
+.tpl-picker__title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.tpl-picker__subtitle {
+    margin-top: 4px;
+    color: #526158;
+    font-size: 0.875rem;
+}
+
+.tpl-picker__close {
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid rgba(27, 52, 43, 0.42);
+    border-radius: 10px;
+    background: transparent;
+    color: inherit;
+    transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.tpl-picker__close:hover {
+    background: rgba(131, 174, 64, 0.16);
+    transform: rotate(90deg);
+}
+
+.tpl-picker__close:focus-visible,
+.tpl-card:focus-visible {
+    outline: 3px solid #83ae40;
+    outline-offset: 3px;
+}
+
+.tpl-picker__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    gap: 16px;
+    overflow-y: auto;
+    margin: 0;
+    padding: 20px 24px 24px;
+    list-style: none;
+    overscroll-behavior: contain;
+}
+
+.tpl-card {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    gap: 8px;
+    border: 1.5px solid rgba(27, 52, 43, 0.2);
+    border-radius: 14px;
+    padding: 10px;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.tpl-card:hover {
+    border-color: #83ae40;
+    transform: translateY(-3px);
+    box-shadow: 4px 4px 0 rgba(44, 74, 62, 0.25);
+}
+
+.tpl-card--selected {
+    border: 2px solid #83ae40;
+    box-shadow: 4px 4px 0 #2c4a3e;
+}
+
+.tpl-card__preview {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #ece9df;
+    padding: 10px;
+}
+
+.tpl-card__check {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: inline-flex;
+    width: 22px;
+    height: 22px;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid #1b342b;
+    border-radius: 999px;
+    background: #c5f26e;
+    color: #1b342b;
+}
+
+.tpl-card__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.tpl-card__name {
+    min-width: 0;
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.tpl-card__tag {
+    flex: none;
+    border-radius: 999px;
+    padding: 1px 7px;
+    background: rgba(131, 174, 64, 0.2);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.tpl-card__desc {
+    color: #526158;
+    font-size: 0.75rem;
+    line-height: 1.4;
+}
+
+.dark .tpl-picker {
+    border-color: rgba(242, 239, 230, 0.22) !important;
+    background-color: #1a241d !important;
+    color: #f2efe6 !important;
+    box-shadow: 8px 8px 0 rgba(197, 242, 110, 0.35);
+}
+
+.dark .tpl-picker__header {
+    border-color: rgba(242, 239, 230, 0.14);
+}
+
+.dark .tpl-picker__subtitle,
+.dark .tpl-card__desc {
+    color: #b1bfb2;
+}
+
+.dark .tpl-picker__close,
+.dark .tpl-card {
+    border-color: rgba(242, 239, 230, 0.22);
+}
+
+.dark .tpl-card:hover,
+.dark .tpl-card--selected {
+    border-color: #c5f26e;
+}
+
+.dark .tpl-card--selected {
+    box-shadow: 4px 4px 0 rgba(197, 242, 110, 0.4);
+}
+
+.dark .tpl-card__preview {
+    background: #263329;
+}
+
+.dark .tpl-card__tag {
+    background: rgba(197, 242, 110, 0.16);
+    color: #c5f26e;
+}
+
+@media (max-width: 640px) {
+    .tpl-picker-backdrop {
+        align-items: flex-end;
+        padding: 0;
+    }
+
+    .career-theme .tpl-picker,
+    .tpl-picker {
+        max-height: 88dvh;
+        border-radius: 18px 18px 0 0;
+        box-shadow: none;
+    }
+
+    .tpl-picker__header {
+        padding: 16px;
+    }
+
+    .tpl-picker__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        padding: 16px;
+    }
+}
+
+/* Thumbnails */
+.tpl-thumb {
+    display: flex;
+    aspect-ratio: 210 / 297;
+    flex-direction: column;
+    gap: 7%;
+    padding: 11% 10%;
+    background: #fff;
+    color: #111;
+    box-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.45);
+    font-size: 7px;
+    line-height: 1.2;
+}
+
+.tpl-thumb__head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding-bottom: 4px;
+    text-align: center;
+}
+
+.tpl-thumb--left .tpl-thumb__head {
+    align-items: flex-start;
+    text-align: left;
+}
+
+.tpl-thumb__name {
+    color: var(--tpl-accent);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.tpl-thumb__section {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.tpl-thumb__heading {
+    color: var(--tpl-accent);
+    font-size: 6px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.tpl-thumb__line {
+    display: block;
+    height: 3px;
+    border-radius: 2px;
+    background: #d4d4d8;
+}
+
+.tpl-thumb__line--mid { width: 78%; }
+.tpl-thumb__line--short { width: 55%; }
+
+.tpl-thumb--bars .tpl-thumb__heading { border-block: 1.5px solid #111; padding: 1px 0; }
+.tpl-thumb--underline .tpl-thumb__heading { border-bottom: 1px solid var(--tpl-accent); }
+.tpl-thumb--hairline .tpl-thumb__heading { border-bottom: 0.5px solid var(--tpl-accent); font-variant: small-caps; text-transform: none; font-size: 7px; }
+.tpl-thumb--double .tpl-thumb__heading { border-bottom: 3px double var(--tpl-accent); }
+.tpl-thumb--leftbar .tpl-thumb__heading { border-left: 3px solid var(--tpl-accent); padding-left: 4px; }
+.tpl-thumb--band .tpl-thumb__heading { background: color-mix(in srgb, var(--tpl-accent) 14%, #fff); padding: 1px 4px; }
+.tpl-thumb--none .tpl-thumb__heading { color: #6b7280; letter-spacing: 0.22em; font-weight: 500; }
+.tpl-thumb--lines .tpl-thumb__heading { display: flex; align-items: center; gap: 4px; }
+.tpl-thumb--lines .tpl-thumb__heading::before,
+.tpl-thumb--lines .tpl-thumb__heading::after { content: ''; height: 0.5px; flex: 1; background: var(--tpl-accent); }
+.tpl-thumb--darkhead .tpl-thumb__head { margin: -12% -11% 0; padding: 10% 10% 8%; background: var(--tpl-accent); }
+.tpl-thumb--darkhead .tpl-thumb__name { color: #fff; }
+.tpl-thumb--darkhead .tpl-thumb__head .tpl-thumb__line { background: rgba(255, 255, 255, 0.45); }
+.tpl-thumb--darkhead .tpl-thumb__heading { border-bottom: 1px solid var(--tpl-accent); }
+
+/* ---------------- Template styles applied to the real preview -------- */
+#resume-preview.resume-template .resume-print-content {
+    font-family: var(--tpl-font) !important;
+}
+
+/* Left-aligned headers */
+#resume-preview.resume-template:is(.resume-template-moderncv, .resume-template-europass, .resume-template-minimal) :is(.resume-personal-header, .resume-header-name, .resume-header-title, .resume-header-contact, .resume-header-contact *) {
+    text-align: left !important;
+}
+
+#resume-preview.resume-template:is(.resume-template-moderncv, .resume-template-europass, .resume-template-minimal) .resume-header-contact {
+    align-items: flex-start !important;
+}
+
+#resume-preview.resume-template:is(.resume-template-moderncv, .resume-template-europass, .resume-template-minimal) .resume-header-contact > div {
+    justify-content: flex-start !important;
+}
+
+#resume-preview.resume-template:is(.resume-template-moderncv, .resume-template-europass, .resume-template-minimal) .resume-personal-header > img {
+    margin-left: 0 !important;
+}
+
+/* Accent colour for names and headings (everything except classic + latex) */
+#resume-preview.resume-template:not(.resume-template-classic, .resume-template-latex) .resume-header-name,
+#resume-preview.resume-template:not(.resume-template-classic, .resume-template-latex) .resume-a4-section-heading {
+    color: var(--tpl-accent) !important;
+}
+
+/* Harvard */
+#resume-preview.resume-template.resume-template-harvard .resume-header-name {
+    font-variant: small-caps;
+    letter-spacing: 0.06em;
+}
+
+#resume-preview.resume-template.resume-template-harvard .resume-personal-header {
+    border-bottom: 2px solid var(--tpl-accent) !important;
+}
+
+#resume-preview.resume-template.resume-template-harvard .resume-a4-section-heading {
+    border-top: 0 !important;
+    border-bottom: 1px solid var(--tpl-accent) !important;
+    padding: 0 0 2px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em;
+}
+
+/* Oxford */
+#resume-preview.resume-template.resume-template-oxford .resume-personal-header {
+    border-bottom: 0.5px solid var(--tpl-accent) !important;
+}
+
+#resume-preview.resume-template.resume-template-oxford .resume-a4-section-heading {
+    border-top: 0 !important;
+    border-bottom: 0.5px solid var(--tpl-accent) !important;
+    padding: 0 0 2px !important;
+    font-size: 1rem !important;
+    font-variant: small-caps;
+    text-transform: none !important;
+    letter-spacing: 0.04em;
+}
+
+/* LaTeX article */
+#resume-preview.resume-template.resume-template-latex .resume-personal-header {
+    border-bottom: 0 !important;
+}
+
+#resume-preview.resume-template.resume-template-latex .resume-header-name {
+    font-weight: 400 !important;
+    letter-spacing: 0.02em;
+}
+
+#resume-preview.resume-template.resume-template-latex .resume-a4-section-heading {
+    border-top: 0 !important;
+    border-bottom: 0.8px solid #000 !important;
+    padding: 0 0 1px !important;
+    font-size: 1.05rem !important;
+    font-weight: 700 !important;
+    text-transform: none !important;
+}
+
+/* ModernCV */
+#resume-preview.resume-template.resume-template-moderncv .resume-personal-header {
+    border-bottom: 0 !important;
+}
+
+#resume-preview.resume-template.resume-template-moderncv .resume-header-name {
+    font-weight: 300 !important;
+    letter-spacing: 0;
+}
+
+#resume-preview.resume-template.resume-template-moderncv .resume-header-title {
+    font-style: italic;
+}
+
+#resume-preview.resume-template.resume-template-moderncv .resume-a4-section-heading {
+    border: 0 !important;
+    border-left: 4px solid var(--tpl-accent) !important;
+    padding: 1px 0 1px 8px !important;
+    font-weight: 600 !important;
+    text-transform: none !important;
+    font-size: 1rem !important;
+}
+
+/* Europass */
+#resume-preview.resume-template.resume-template-europass .resume-personal-header {
+    border-bottom: 3px solid var(--tpl-accent) !important;
+}
+
+#resume-preview.resume-template.resume-template-europass .resume-a4-section-heading {
+    border: 0 !important;
+    padding: 3px 8px !important;
+    background: color-mix(in srgb, var(--tpl-accent) 12%, #fff);
+    font-weight: 700 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+/* Research scholar */
+#resume-preview.resume-template.resume-template-research .resume-personal-header {
+    border-bottom: 3px double var(--tpl-accent) !important;
+}
+
+#resume-preview.resume-template.resume-template-research .resume-a4-section-heading {
+    border-top: 0 !important;
+    border-bottom: 3px double var(--tpl-accent) !important;
+    padding: 0 0 2px !important;
+    font-weight: 700 !important;
+}
+
+/* Faculty executive */
+#resume-preview.resume-template.resume-template-executive .resume-personal-header {
+    border-bottom: 0 !important;
+    border-radius: 2px;
+    padding: 18px 16px !important;
+    background: var(--tpl-accent) !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+#resume-preview.resume-template.resume-template-executive .resume-personal-header,
+#resume-preview.resume-template.resume-template-executive .resume-personal-header * {
+    color: #ffffff !important;
+}
+
+#resume-preview.resume-template.resume-template-executive .resume-a4-section-heading {
+    border-top: 0 !important;
+    border-bottom: 2px solid var(--tpl-accent) !important;
+    padding: 0 0 2px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.1em;
+}
+
+/* Minimal */
+#resume-preview.resume-template.resume-template-minimal .resume-personal-header {
+    border-bottom: 0 !important;
+}
+
+#resume-preview.resume-template.resume-template-minimal .resume-header-name {
+    font-weight: 300 !important;
+    letter-spacing: 0.04em;
+}
+
+#resume-preview.resume-template.resume-template-minimal .resume-a4-section-heading {
+    border: 0 !important;
+    padding: 0 !important;
+    font-size: 0.75rem !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.24em;
+}
+
+/* Elegant serif */
+#resume-preview.resume-template.resume-template-elegant .resume-personal-header {
+    border-bottom: 0 !important;
+}
+
+#resume-preview.resume-template.resume-template-elegant .resume-header-name {
+    font-weight: 400 !important;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+#resume-preview.resume-template.resume-template-elegant .resume-a4-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 0 !important;
+    padding: 0 !important;
+    text-align: center !important;
+    letter-spacing: 0.14em;
+}
+
+#resume-preview.resume-template.resume-template-elegant .resume-a4-section-heading::before,
+#resume-preview.resume-template.resume-template-elegant .resume-a4-section-heading::after {
+    content: '';
+    height: 0.5px;
+    flex: 1;
+    background: var(--tpl-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tpl-card,
+    .tpl-picker__close {
+        transition: none;
+    }
+
+    .tpl-card:hover,
+    .tpl-picker__close:hover {
+        transform: none;
+    }
+}

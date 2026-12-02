@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAuth } from '@clerk/react-router'
-import { ArrowLeft, Download, Share2 } from 'lucide-react'
+import { ArrowLeft, Download, LayoutTemplate, Share2 } from 'lucide-react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import FormSection from './components/FormSection.jsx'
 import ResumePreview from './components/ResumePreview.jsx'
+import TemplatePicker from './components/TemplatePicker.jsx'
+import { getResumeTemplate } from './templates.js'
 import NewtonsCradle from '../components/ui/NewtonsCradle.jsx'
 import { apiRequest } from '../lib/api.js'
 import { sanitizeRichText } from './richText.js'
@@ -17,6 +19,7 @@ function createEmptyResume(id, title) {
     summary: '', photo: '', experience: [], leadershipExperience: [], education: [], projects: [], skills: [], certifications: [], achievements: [], customSections: [], references: [],
     publicEnabled: false,
     themeColor: '#111827',
+    templateId: 'classic',
   }
 }
 
@@ -109,6 +112,8 @@ function Builder() {
   const [isUpdatingPublicLink, setIsUpdatingPublicLink] = useState(false)
   const [previewMode, setPreviewMode] = useState(readPreviewMode)
   const [activeFormStep, setActiveFormStep] = useState(0)
+  const [isTemplatePickerOpen, setIsTemplatePickerOpen] = useState(false)
+  const closeTemplatePicker = useCallback(() => setIsTemplatePickerOpen(false), [])
   const resumeRef = useRef(resume)
   const revisionRef = useRef(0)
   const dirtyRef = useRef(false)
@@ -264,6 +269,13 @@ function Builder() {
     }
   }
 
+  function selectTemplate(templateId) {
+    if (templateId !== resumeRef.current.templateId) {
+      updateResume((current) => ({ ...current, templateId }))
+    }
+    setIsTemplatePickerOpen(false)
+  }
+
   function downloadResume() {
     printResume()
   }
@@ -279,9 +291,22 @@ function Builder() {
   return (
     <main className="career-theme min-h-screen px-4 py-4 text-[#1B342B] sm:px-8 sm:py-6 print:min-h-0 print:p-0">
       <header className="career-builder-header career-builder-toolbar flex min-h-16 flex-wrap items-center justify-between gap-4 rounded-xl border px-5 py-3 sm:px-8 print:hidden">
-        <button type="button" onClick={() => navigate('/home')} className="career-form-secondary inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900">
-          <ArrowLeft className="h-4 w-4" /> Back to My Resumes
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="button" onClick={() => navigate('/home')} className="career-form-secondary inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900">
+            <ArrowLeft className="h-4 w-4" /> Back to My Resumes
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsTemplatePickerOpen(true)}
+            aria-haspopup="dialog"
+            aria-expanded={isTemplatePickerOpen}
+            data-testid="open-templates"
+            className="career-form-secondary inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900"
+          >
+            <LayoutTemplate className="h-4 w-4" /> Templates
+            <span className="career-template-current">{getResumeTemplate(resume.templateId).name}</span>
+          </button>
+        </div>
         <div className="flex flex-wrap items-center gap-3">
           <span role="status" className="text-sm text-slate-500">{savedMessage || (isSaving ? 'Saving...' : '')}</span>
           <label className="public-link-toggle" title="Allow anyone with this link to view the CV">
@@ -334,6 +359,12 @@ function Builder() {
           <ResumePreview resume={resume} previewMode={previewMode} activeFormStep={activeFormStep} />
         </section>
       </div>
+      <TemplatePicker
+        open={isTemplatePickerOpen}
+        selectedId={getResumeTemplate(resume.templateId).id}
+        onSelect={selectTemplate}
+        onClose={closeTemplatePicker}
+      />
     </main>
   )
 }
