@@ -1,16 +1,6 @@
 import { cloneElement, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import PersonalDetailPreview from './preview/PersonalDetailPreview.jsx'
-import SummaryPreview from './preview/SummaryPreview.jsx'
-import ExperiencePreview from './preview/ExperiencePreview.jsx'
-import LeadershipExperiencePreview from './preview/LeadershipExperiencePreview.jsx'
-import EducationPreview from './preview/EducationPreview.jsx'
-import ProjectPreview from './preview/ProjectPreview.jsx'
-import SkillsPreview from './preview/SkillsPreview.jsx'
-import CertificationsPreview from './preview/CertificationsPreview.jsx'
-import AchievementsPreview from './preview/AchievementsPreview.jsx'
-import CustomSectionsPreview from './preview/CustomSectionsPreview.jsx'
-import ReferencesPreview from './preview/ReferencesPreview.jsx'
+import { buildResumeSections, hasResumeContent, wrapSections } from './resumeSections.jsx'
 import { getResumeTemplate } from '../templates.js'
 
 const FORM_STEP_SECTION_KEYS = ['personal', 'summary', 'education', 'experience', 'projects', 'skills', 'certifications', 'leadership', 'achievements', 'custom', 'references']
@@ -29,6 +19,40 @@ const PAGINATABLE_SECTION_DATA = {
 const A4_PAGE_WIDTH = 794
 const A4_PAGE_HEIGHT = A4_PAGE_WIDTH * (297 / 210)
 
+const EMPTY_KEYS = []
+
+export function TemplateColumns({ template, sidebar, main, asideRef, mainRef }) {
+  return (
+    <div className={`resume-sb-grid resume-sb-grid--${template.layout.columns}`}>
+      <aside className="resume-sb-aside" ref={asideRef}>{sidebar}</aside>
+      <div className="resume-sb-main" ref={mainRef}>{main}</div>
+    </div>
+  )
+}
+
+// A single, unpaginated sheet used for template thumbnails.
+export function ResumeTemplateSample({ resume, template }) {
+  const sections = buildResumeSections(resume)
+  const isSidebar = template.layout.columns !== 'single'
+  const sidebarKeys = isSidebar ? template.layout.sidebar : []
+  return (
+    <div
+      className={`tpl-sample resume-template resume-template-${template.id}`}
+      style={{ fontFamily: template.font, '--tpl-font': template.font, '--tpl-accent': template.accent }}
+    >
+      <div className={`resume-a4-page${isSidebar ? ' resume-a4-page--sidebar' : ''}`}>
+        {isSidebar
+          ? <TemplateColumns
+            template={template}
+            sidebar={wrapSections(sections.filter((section) => sidebarKeys.includes(section.key)))}
+            main={wrapSections(sections.filter((section) => !sidebarKeys.includes(section.key)))}
+          />
+          : wrapSections(sections)}
+      </div>
+    </div>
+  )
+}
+
 function ResumePreview({ resume, previewMode = 'page', activeFormStep = 0, showControls = true, showAllPages = false }) {
   const measurementRef = useRef(null)
   const template = getResumeTemplate(resume.templateId)
@@ -41,48 +65,23 @@ function ResumePreview({ resume, previewMode = 'page', activeFormStep = 0, showC
   const [pages, setPages] = useState([])
   const [mobileScale, setMobileScale] = useState(0)
   const [manualPage, setManualPage] = useState(null)
-  const hasContent = Boolean(
-    resume.firstName ||
-    resume.middleName ||
-    resume.lastName ||
-    resume.fullName ||
-    resume.jobTitle ||
-    resume.profession ||
-    resume.address ||
-    resume.location ||
-    resume.phone ||
-    resume.email ||
-    resume.linkedin ||
-    resume.website ||
-    resume.photo ||
-    resume.summary ||
-    resume.experience.length ||
-    resume.leadershipExperience?.length ||
-    resume.education.length ||
-    resume.projects.length ||
-    resume.skills.length ||
-    resume.certifications?.length ||
-    resume.achievements.length ||
-    resume.customSections?.length ||
-    resume.references?.length,
-  )
-  const sections = useMemo(() => {
-    if (!hasContent) return []
-
-    return [
-      <PersonalDetailPreview key="personal" resume={resume} />,
-      resume.summary && <SummaryPreview key="summary" summary={resume.summary} />,
-      resume.education.length > 0 && <EducationPreview key="education" education={resume.education} themeColor={resume.themeColor} />,
-      resume.experience.length > 0 && <ExperiencePreview key="experience" experience={resume.experience} themeColor={resume.themeColor} />,
-      resume.projects.length > 0 && <ProjectPreview key="projects" projects={resume.projects} themeColor={resume.themeColor} />,
-      resume.skills.length > 0 && <SkillsPreview key="skills" skills={resume.skills} themeColor={resume.themeColor} />,
-      resume.certifications?.length > 0 && <CertificationsPreview key="certifications" certifications={resume.certifications} />,
-      resume.leadershipExperience?.length > 0 && <LeadershipExperiencePreview key="leadership" experiences={resume.leadershipExperience} />,
-      resume.achievements.length > 0 && <AchievementsPreview key="achievements" achievements={resume.achievements} themeColor={resume.themeColor} />,
-      resume.customSections?.length > 0 && <CustomSectionsPreview key="custom" sections={resume.customSections} />,
-      resume.references?.length > 0 && <ReferencesPreview key="references" references={resume.references} themeColor={resume.themeColor} />,
-    ].filter(Boolean)
-  }, [hasContent, resume])
+  const hasContent = hasResumeContent(resume)
+  const sections = useMemo(() => (hasContent ? buildResumeSections(resume) : []), [hasContent, resume])
+  const isSidebar = template.layout.columns !== 'single'
+  const [sidebarOverflow, setSidebarOverflow] = useState({ templateId: template.id, keys: [] })
+  const overflowKeys = sidebarOverflow.templateId === template.id ? sidebarOverflow.keys : EMPTY_KEYS
+  const sidebarKeySignature = isSidebar
+    ? template.layout.sidebar.filter((key) => !overflowKeys.includes(key)).join(',')
+    : ''
+  const { sidebarSections, mainSections } = useMemo(() => {
+    const sidebarKeys = sidebarKeySignature ? sidebarKeySignature.split(',') : []
+    return {
+      sidebarSections: sections.filter((section) => sidebarKeys.includes(section.key)),
+      mainSections: sections.filter((section) => !sidebarKeys.includes(section.key)),
+    }
+  }, [sections, sidebarKeySignature])
+  const measureMainRef = useRef(null)
+  const measureAsideRef = useRef(null)
 
   useLayoutEffect(() => {
     const mobileLayout = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
@@ -90,11 +89,29 @@ function ResumePreview({ resume, previewMode = 'page', activeFormStep = 0, showC
 
     const measureAndPaginate = () => {
       const container = measurementRef.current
-      if (!container || container.clientWidth === 0) return
+      const listElement = isSidebar ? measureMainRef.current : container
+      if (!container || !listElement || container.clientWidth === 0) return
 
       const sheetHeight = container.clientWidth * (297 / 210)
-      const availableHeight = sheetHeight * 0.84
-      const measuredSections = Array.from(container.children)
+      let availableHeight = sheetHeight * 0.84
+      if (isSidebar) {
+        const aside = measureAsideRef.current
+        const sidebarKeys = sidebarKeySignature ? sidebarKeySignature.split(',') : []
+        if (aside && sidebarKeys.length && aside.offsetHeight > sheetHeight + 1) {
+          // Sidebar content does not fit on the first page: move its last section into the main column.
+          const lastPresent = [...sidebarSections].reverse()[0]?.key
+          if (lastPresent) {
+            setSidebarOverflow((current) => ({
+              templateId: template.id,
+              keys: [...(current.templateId === template.id ? current.keys : []), lastPresent],
+            }))
+            return
+          }
+        }
+        const mainStyle = getComputedStyle(listElement)
+        availableHeight = sheetHeight - parseFloat(mainStyle.paddingTop) - parseFloat(mainStyle.paddingBottom) - sheetHeight * 0.02
+      }
+      const measuredSections = Array.from(listElement.children)
       const nextPages = []
       let currentPage = []
       let currentHeight = 0
@@ -114,7 +131,8 @@ function ResumePreview({ resume, previewMode = 'page', activeFormStep = 0, showC
       }
 
       measuredSections.forEach((element, index) => {
-        const section = sections[index]
+        const section = mainSections[index]
+        if (!section) return
         const sectionHeight = element.getBoundingClientRect().height
         const dataProp = PAGINATABLE_SECTION_DATA[section.key]
         const entries = dataProp ? Array.from(element.querySelectorAll('.resume-a4-entry')) : []
@@ -199,7 +217,9 @@ function ResumePreview({ resume, previewMode = 'page', activeFormStep = 0, showC
     scheduleMeasure()
     const observer = new ResizeObserver(scheduleMeasure)
     observer.observe(measurementRef.current)
-    Array.from(measurementRef.current.children).forEach((child) => observer.observe(child))
+    const observedList = isSidebar ? measureMainRef.current : measurementRef.current
+    if (observedList) Array.from(observedList.children).forEach((child) => observer.observe(child))
+    if (isSidebar && measureAsideRef.current) observer.observe(measureAsideRef.current)
     const fonts = document.fonts
     fonts?.ready.then(scheduleMeasure)
     fonts?.addEventListener?.('loadingdone', scheduleMeasure)
@@ -208,7 +228,7 @@ function ResumePreview({ resume, previewMode = 'page', activeFormStep = 0, showC
       observer.disconnect()
       fonts?.removeEventListener?.('loadingdone', scheduleMeasure)
     }
-  }, [isMobileViewport, previewMode, sections])
+  }, [isMobileViewport, isSidebar, mainSections, previewMode, sidebarKeySignature, sidebarSections, template.id])
 
   useEffect(() => {
     const mobileQuery = window.matchMedia('(max-width: 767px)')
@@ -253,7 +273,8 @@ function ResumePreview({ resume, previewMode = 'page', activeFormStep = 0, showC
   }, [isMobileViewport, previewMode])
 
   const activeStepKey = FORM_STEP_SECTION_KEYS[activeFormStep]
-  let automaticPageIndex = pages.findIndex((page) => page.some((section) => section.key === activeStepKey))
+  const sidebarHasActiveStep = sidebarSections.some((section) => section.key === activeStepKey)
+  let automaticPageIndex = sidebarHasActiveStep ? 0 : pages.findIndex((page) => page.some((section) => section.key === activeStepKey))
   if (automaticPageIndex < 0 && pages.length) {
     const targetOrder = FORM_STEP_SECTION_KEYS.indexOf(activeStepKey)
     let nearestDistance = Infinity
@@ -294,7 +315,7 @@ function ResumePreview({ resume, previewMode = 'page', activeFormStep = 0, showC
   const sectionByKey = new Map(sections.map((section) => [section.key, section]))
   const allPageDescriptors = pages.length
     ? pages
-    : [sections.map((section) => ({ key: section.key, pageStart: 0, pageEnd: undefined, showHeading: true }))]
+    : [mainSections.map((section) => ({ key: section.key, pageStart: 0, pageEnd: undefined, showHeading: true }))]
   const renderPageSections = (page) => page.map((descriptor) => {
     const section = sectionByKey.get(descriptor.key)
     if (!section) return null
@@ -306,33 +327,44 @@ function ResumePreview({ resume, previewMode = 'page', activeFormStep = 0, showC
     return <div className={`resume-a4-section${descriptor.showHeading === false ? ' resume-a4-section--continuation' : ''}`} key={`${descriptor.key}-${descriptor.pageStart}`}>{currentSection}</div>
   })
 
+  const sidebarNodes = wrapSections(sidebarSections, 'sidebar-')
+  const renderPageBody = (page, index) => (isSidebar
+    ? <TemplateColumns template={template} sidebar={index === 0 ? sidebarNodes : null} main={renderPageSections(page)} />
+    : renderPageSections(page))
+  const pageClass = `resume-a4-page${isSidebar ? ' resume-a4-page--sidebar' : ''}`
+  const flowContent = (prefix) => (isSidebar
+    ? <TemplateColumns template={template} sidebar={wrapSections(sidebarSections, `${prefix}sidebar-`)} main={wrapSections(mainSections, prefix)} />
+    : wrapSections(sections, prefix))
+
   if (previewMode === 'continuous' && !isMobileViewport) {
     return (
-      <div id="resume-preview" className={`${templateClass} resume-document resume-continuous-preview min-h-[480px] min-w-0 max-w-full break-words bg-white px-4 py-6 shadow-lg sm:min-h-[700px] sm:px-12 sm:py-10 lg:px-14 print:min-h-0 print:p-14 print:shadow-none`} style={templateStyle}>
+      <div id="resume-preview" className={`${templateClass}${isSidebar ? ' resume-template--sidebar' : ''} resume-document resume-continuous-preview min-h-[480px] min-w-0 max-w-full break-words bg-white px-4 py-6 shadow-lg sm:min-h-[700px] sm:px-12 sm:py-10 lg:px-14 print:min-h-0 print:p-14 print:shadow-none`} style={templateStyle}>
         {!hasContent
           ? <p className="flex min-h-[560px] items-center justify-center text-xl print:min-h-0">Resume Preview</p>
-          : sections}
+          : isSidebar ? flowContent('screen-') : sections}
         <div className="resume-print-content resume-document" aria-label="Printable resume">
           {!hasContent
             ? <p className="resume-a4-empty">Resume Preview</p>
-            : sections.map((section) => <div className="resume-a4-section" key={`print-${section.key}`}>{section}</div>)}
+            : flowContent('print-')}
         </div>
       </div>
     )
   }
 
   return (
-    <div id="resume-preview" className={`${templateClass} resume-page-preview`} style={templateStyle}>
-      <div ref={measurementRef} className="resume-a4-measurement" aria-hidden="true" inert>
-        {sections.map((section) => <div className="resume-a4-section" key={section.key}>{section}</div>)}
+    <div id="resume-preview" className={`${templateClass}${isSidebar ? ' resume-template--sidebar' : ''} resume-page-preview`} style={templateStyle}>
+      <div ref={measurementRef} className={`resume-a4-measurement${isSidebar ? ' resume-a4-measurement--sidebar' : ''}`} aria-hidden="true" inert>
+        {isSidebar
+          ? <TemplateColumns template={template} sidebar={wrapSections(sidebarSections)} main={wrapSections(mainSections)} asideRef={measureAsideRef} mainRef={measureMainRef} />
+          : wrapSections(sections)}
       </div>
       <div className="resume-a4-stage">
         {showAllPages ? (
           <div className="resume-a4-stack">
             <div className="resume-a4-public-pages">
               {allPageDescriptors.map((page, index) => (
-                <article className="resume-a4-page resume-document" key={`public-page-${index + 1}`} aria-label={`Resume page ${index + 1}`}>
-                  {!hasContent ? <p className="resume-a4-empty">Resume Preview</p> : renderPageSections(page)}
+                <article className={`${pageClass} resume-document`} key={`public-page-${index + 1}`} aria-label={`Resume page ${index + 1}`}>
+                  {!hasContent ? <p className="resume-a4-empty">Resume Preview</p> : renderPageBody(page, index)}
                 </article>
               ))}
             </div>
@@ -365,13 +397,13 @@ function ResumePreview({ resume, previewMode = 'page', activeFormStep = 0, showC
           {pages.length > 1 && <span className="resume-a4-stack-sheet resume-a4-stack-sheet--back" aria-hidden="true" />}
           {pages.length > 1 && <span className="resume-a4-stack-sheet resume-a4-stack-sheet--front" aria-hidden="true" />}
           <article
-            className="resume-a4-page resume-document"
+            className={`${pageClass} resume-document`}
             key={`screen-page-${pageIndex}`}
             aria-label={`Resume page ${pageIndex + 1} of ${pages.length || 1}`}
           >
             {!hasContent
               ? <p className="resume-a4-empty">Resume Preview</p>
-              : renderPageSections(pages[pageIndex] || sections.map((section) => ({ key: section.key, pageStart: 0, pageEnd: undefined, showHeading: true })))}
+              : renderPageBody(pages[pageIndex] || allPageDescriptors[0], pageIndex)}
             <span className="resume-a4-page-number" aria-hidden="true">{pageIndex + 1}</span>
           </article>
         </div>
@@ -381,21 +413,21 @@ function ResumePreview({ resume, previewMode = 'page', activeFormStep = 0, showC
         {allPageDescriptors.map((page, index) => (
           <div className="resume-mobile-page-frame" key={`mobile-frame-${index + 1}`} style={{ height: `${A4_PAGE_HEIGHT * mobileScale}px` }}>
             <article
-              className="resume-a4-page resume-document resume-mobile-page"
+              className={`${pageClass} resume-document resume-mobile-page`}
               aria-label={`Resume page ${index + 1} of ${allPageDescriptors.length}`}
               style={{ '--resume-mobile-scale': mobileScale, width: `${A4_PAGE_WIDTH}px`, height: `${A4_PAGE_HEIGHT}px` }}
             >
-              {!hasContent ? <p className="resume-a4-empty">Resume Preview</p> : renderPageSections(page)}
+              {!hasContent ? <p className="resume-a4-empty">Resume Preview</p> : renderPageBody(page, index)}
             </article>
           </div>
         ))}
       </div>
       <div className="resume-a4-print-pages">
-        {(pages.length ? pages : [sections]).map((page, index) => (
-          <article className="resume-a4-page" key={`print-page-${index + 1}`} aria-label={`Resume page ${index + 1}`}>
+        {allPageDescriptors.map((page, index) => (
+          <article className={pageClass} key={`print-page-${index + 1}`} aria-label={`Resume page ${index + 1}`}>
             {!hasContent
               ? <p className="resume-a4-empty">Resume Preview</p>
-              : renderPageSections(page)}
+              : renderPageBody(page, index)}
             <span className="resume-a4-page-number" aria-hidden="true">{index + 1}</span>
           </article>
         ))}
@@ -403,7 +435,7 @@ function ResumePreview({ resume, previewMode = 'page', activeFormStep = 0, showC
       <div className="resume-print-content resume-document" aria-label="Printable resume">
         {!hasContent
           ? <p className="resume-a4-empty">Resume Preview</p>
-          : sections.map((section) => <div className="resume-a4-section" key={`print-${section.key}`}>{section}</div>)}
+          : flowContent('print-')}
       </div>
     </div>
   )
